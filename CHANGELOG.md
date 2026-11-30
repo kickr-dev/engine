@@ -1,3 +1,23 @@
+## [0.2.1](https://gitlab.com/kickr-dev/engine/compare/v0.2.0...v0.2.1) (2026-11-30)
+
+### Documentation
+
+* **agents:** rework AGENTS.md with only what's necessary for them ([0351a4f](https://gitlab.com/kickr-dev/engine/commit/0351a4ff72375702d9bc08b7e04d4508645d0415))
+* **ai:** rework AGENTS.md with repository specific rules ([a972727](https://gitlab.com/kickr-dev/engine/commit/a972727586031ddd5e99d704eb5499d1da666fe3))
+
+### Chores
+
+* **deps:** update go dependencies ([8c2388e](https://gitlab.com/kickr-dev/engine/commit/8c2388ed84c31dba27fd7288781208dd16797a74))
+* **deps:** update module charm.land/bubbletea/v2 to v2.1.1 ([2d09dda](https://gitlab.com/kickr-dev/engine/commit/2d09dda2e2a123363c5d6d0d6474b8df0ab4ed62))
+* **deps:** update module golang.org/x/crypto to v0.59.0 [security] ([2beb8a5](https://gitlab.com/kickr-dev/engine/commit/2beb8a565a84fc5cfc2ffa14d7f120c7d23cb21f))
+* **deps:** update module golang.org/x/sync to v0.25.0 ([ebaa432](https://gitlab.com/kickr-dev/engine/commit/ebaa432e016f3d4d152928bed8befe7e36a51a76))
+
+### Continuous Integration
+
+* **deps:** update go toolchain directive to v1.27.4 [security] ([9b83aa5](https://gitlab.com/kickr-dev/engine/commit/9b83aa5d2bfd5015e48b7bfaaf60fe92a32e5b9f))
+* **layout:** regenerate kickr layout ([a49cd0b](https://gitlab.com/kickr-dev/engine/commit/a49cd0be4ce248c9eb1562716df5a40f4da486fa))
+* **layout:** regenerate kickr layout ([35d8c93](https://gitlab.com/kickr-dev/engine/commit/35d8c9305f1322589011ebf3defe2d7fc59064c4))
+
 ## [0.2.0](https://gitlab.com/kickr-dev/engine/compare/v0.1.0...v0.2.0) (2026-11-01)
 
 ### Features
