@@ -19,7 +19,7 @@ func TestFetchGitignore(t *testing.T) {
 
 	mockURL := func(t *testing.T, templates ...string) string {
 		t.Helper()
-		u, err := url.JoinPath(generator.GitignoreBaseURL, strings.Join(templates, ","))
+		u, err := url.JoinPath(generator.GitignoreBaseURL, url.PathEscape(strings.Join(templates, ",")))
 		require.NoError(t, err)
 		return u
 	}

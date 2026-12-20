@@ -42,7 +42,7 @@ func FetchGitignore(ctx context.Context, httpClient *http.Client, templates ...s
 		return nil, ErrNoTemplates
 	}
 
-	u, err := url.JoinPath(GitignoreBaseURL, strings.Join(templates, ","))
+	u, err := url.JoinPath(GitignoreBaseURL, url.PathEscape(strings.Join(templates, ",")))
 	if err != nil {
 		return nil, fmt.Errorf("build gitignore url: %w", err)
 	}
