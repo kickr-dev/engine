@@ -19,8 +19,8 @@ func TestReadTOML(t *testing.T) {
 		fsys := fstest.MapFS{}
 
 		// Act
-		var c testconfig
-		err := files.ReadTOML(fsys, "file.toml", &c)
+		var actual testconfig
+		err := files.ReadTOML(fsys, "file.toml", &actual)
 
 		// Assert
 		assert.ErrorIs(t, err, fs.ErrNotExist)
@@ -31,8 +31,8 @@ func TestReadTOML(t *testing.T) {
 		fsys := fstest.MapFS{"file.toml": {Data: []byte(`key == 'some value'`)}}
 
 		// Act
-		var c testconfig
-		err := files.ReadTOML(fsys, "file.toml", &c)
+		var actual testconfig
+		err := files.ReadTOML(fsys, "file.toml", &actual)
 
 		// Assert
 		assert.ErrorContains(t, err, "unmarshal")

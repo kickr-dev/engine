@@ -27,17 +27,17 @@ const (
 
 // readBody reads the response body up to maxBodySize,
 // returning ErrInvalidResponse when the response status isn't 2XX or the body is larger.
-func readBody(response *http.Response, u string) ([]byte, error) {
+func readBody(response *http.Response, endpoint string) ([]byte, error) {
 	body, err := io.ReadAll(io.LimitReader(response.Body, maxBodySize+1))
 	if err != nil {
 		return nil, fmt.Errorf("read all: %w", err)
 	}
 	if response.StatusCode/100 != 2 {
 		// quoted to neutralize terminal escape sequences sent by the server
-		return nil, fmt.Errorf("invalid response from '%s': %q: %w", u, body[:min(len(body), maxErrorBodySize)], ErrInvalidResponse)
+		return nil, fmt.Errorf("invalid response from '%s': %q: %w", endpoint, body[:min(len(body), maxErrorBodySize)], ErrInvalidResponse)
 	}
 	if len(body) > maxBodySize {
-		return nil, fmt.Errorf("response from '%s' exceeds %d bytes: %w", u, maxBodySize, ErrInvalidResponse)
+		return nil, fmt.Errorf("response from '%s' exceeds %d bytes: %w", endpoint, maxBodySize, ErrInvalidResponse)
 	}
 	return body, nil
 }

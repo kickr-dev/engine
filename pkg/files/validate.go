@@ -72,6 +72,7 @@ type ValidationError struct {
 
 var _ error = (*ValidationError)(nil) // ensure interface is implemented
 
+// Error returns the property and message of the validation error.
 func (v *ValidationError) Error() string {
 	return fmt.Sprintf("- at '%s': %s", v.Property, v.Message)
 }

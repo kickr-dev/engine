@@ -72,7 +72,7 @@ func (g Gomod) AsVCS() VCS {
 	}()
 
 	return VCS{
-		Platform:    func() string { p, _ := parsePlatform(sections[0]); return p }(),
+		Platform:    func() string { platform, _ := parsePlatform(sections[0]); return platform }(),
 		ProjectHost: sections[0],
 		ProjectPath: projectPath,
 		ProjectName: path.Base(projectPath),
@@ -89,9 +89,9 @@ func (g Gomod) AsVCS() VCS {
 // It can be used as a simple function, calling it directly,
 // but its expected usage is with engine.Generate:
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func Golang(ctx context.Context, destdir string, c *config) error {
+//	func Golang(ctx context.Context, destdir string, config *Config) error {
 //		gomod, err := parser.ReadGomod(destdir)
 //		if err != nil {
 //			if errors.Is(err, fs.ErrNotExist) {
@@ -162,9 +162,9 @@ func ReadGomod(destdir string) (Gomod, error) {
 // It can be used as a simple function, calling it directly,
 // but its expected usage is with engine.Generate:
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func ParserGolang(ctx context.Context, destdir string, c *config) error {
+//	func ParserGolang(ctx context.Context, destdir string, config *Config) error {
 //		gomod, err := parser.ReadGomod(destdir)
 //		if err != nil {
 //			if errors.Is(err, fs.ErrNotExist) {

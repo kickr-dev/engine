@@ -81,9 +81,9 @@ type GoworkUse struct {
 // It can be used as a simple function, calling it directly,
 // but its expected usage is with engine.Generate:
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func Golang(ctx context.Context, destdir string, c *config) error {
+//	func Golang(ctx context.Context, destdir string, config *Config) error {
 //		gowork, err := parser.ReadGowork(destdir)
 //		if err == nil {
 //			engine.GetLogger().Infof("golang detected, file '%s' is present and valid", parser.FileGowork)

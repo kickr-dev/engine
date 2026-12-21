@@ -5,7 +5,7 @@ It contains two main functions, Initialize and Generate, which split project ini
 
 # Initialization
 
-	type config struct { ... }
+	type Config struct { ... }
 
 	func main() {
 		ctx := context.Background()
@@ -14,7 +14,7 @@ It contains two main functions, Initialize and Generate, which split project ini
 		// handle err
 	}
 
-	func License(c *config) *huh.Group {
+	func License(config *Config) *huh.Group {
 		var license bool
 		return huh.NewGroup(
 			huh.NewConfirm().
@@ -29,9 +29,9 @@ It contains two main functions, Initialize and Generate, which split project ini
 					}
 					return huh.NewOptions(licenses...)
 				}, &license).
-				Validate(func(s string) error {
-					if s != "" {
-						c.License = &s
+				Validate(func(name string) error {
+					if name != "" {
+						config.License = &name
 					}
 					return nil
 				}),
@@ -40,7 +40,7 @@ It contains two main functions, Initialize and Generate, which split project ini
 
 # Generation
 
-	type config struct {
+	type Config struct {
 		VCS parser.VCS
 	}
 
@@ -52,12 +52,12 @@ It contains two main functions, Initialize and Generate, which split project ini
 		engine.SetLogger(logger)
 		ctx := engine.ContextWithOptions(parent, engine.Options{Force: false})
 		err := engine.Generate(ctx, destdir, config,
-			[]engine.Parser[config]{ParserGit},
-			[]engine.Generator[config]{engine.GeneratorTemplates(os.DirFS("path/to/templates"), Templates())})
+			[]engine.Parser[Config]{ParserGit},
+			[]engine.Generator[Config]{engine.GeneratorTemplates(os.DirFS("path/to/templates"), Templates())})
 		// handle err
 	}
 
-	func ParserGit(ctx context.Context, destdir string, config *config) error {
+	func ParserGit(ctx context.Context, destdir string, config *Config) error {
 		vcs, err := parser.Git(destdir)
 		if err != nil {
 			engine.GetLogger().Warnf("failed to retrieve git vcs configuration: %v", err)
@@ -69,16 +69,16 @@ It contains two main functions, Initialize and Generate, which split project ini
 		return nil
 	}
 
-	func Templates() []engine.Template[config] {
+	func Templates() []engine.Template[Config] {
 		name := ".gitignore"
-		return []engine.Template[config]{
+		return []engine.Template[Config]{
 			{
 				Delimiters: engine.DelimitersBracket(),
 				// EmptyPolicy can be given to tune empty generated files removal, see the appropriate documentation
 				EmptyPolicy: engine.PolicyKeepEmpty,
 				// GeneratePolicy can be given to tune generation (always generate, remove or skip the file),
 				// see the appropriate documentation and StaticPolicy, RemoveIf or SkipIfExists helpers
-				GeneratePolicy: engine.StaticPolicy[config](engine.PolicyAlways),
+				GeneratePolicy: engine.StaticPolicy[Config](engine.PolicyAlways),
 				Globs:          engine.GlobsWithPart(name),
 				Out:            name,
 				// Patches applies further transformations to the generated file after it's written

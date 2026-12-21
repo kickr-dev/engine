@@ -24,8 +24,8 @@ func TestReadYAML(t *testing.T) {
 		fsys := fstest.MapFS{}
 
 		// Act
-		var c testconfig
-		err := files.ReadYAML(fsys, "file.yaml", &c)
+		var actual testconfig
+		err := files.ReadYAML(fsys, "file.yaml", &actual)
 
 		// Assert
 		assert.ErrorIs(t, err, fs.ErrNotExist)
@@ -36,12 +36,12 @@ func TestReadYAML(t *testing.T) {
 		fsys := fstest.MapFS{"file.yaml": {Data: []byte(`{ "string":>> "value" }`)}}
 
 		// Act
-		var c testconfig
-		err := files.ReadYAML(fsys, "file.yaml", &c)
+		var actual testconfig
+		err := files.ReadYAML(fsys, "file.yaml", &actual)
 
 		// Assert
 		assert.ErrorContains(t, err, "unmarshal")
-		assert.Zero(t, c)
+		assert.Zero(t, actual)
 	})
 
 	t.Run("success", func(t *testing.T) {

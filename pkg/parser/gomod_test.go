@@ -14,7 +14,7 @@ import (
 )
 
 func TestReadGomod(t *testing.T) {
-	t.Run("no_gomod", func(t *testing.T) {
+	t.Run("error_no_gomod", func(t *testing.T) {
 		// Act
 		_, err := parser.ReadGomod("")
 
@@ -22,7 +22,7 @@ func TestReadGomod(t *testing.T) {
 		require.ErrorIs(t, err, fs.ErrNotExist)
 	})
 
-	t.Run("invalid_gomod", func(t *testing.T) {
+	t.Run("error_invalid_gomod", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -37,7 +37,7 @@ func TestReadGomod(t *testing.T) {
 		assert.ErrorContains(t, err, "parse modfile")
 	})
 
-	t.Run("missing_module_statement", func(t *testing.T) {
+	t.Run("error_missing_module_statement", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -52,7 +52,7 @@ func TestReadGomod(t *testing.T) {
 		assert.ErrorIs(t, err, parser.ErrMissingModuleStatement)
 	})
 
-	t.Run("missing_go_statement", func(t *testing.T) {
+	t.Run("error_missing_go_statement", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -66,7 +66,7 @@ func TestReadGomod(t *testing.T) {
 		assert.ErrorIs(t, err, parser.ErrMissingGoStatement)
 	})
 
-	t.Run("golang_detected", func(t *testing.T) {
+	t.Run("success_golang_detected", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -97,7 +97,7 @@ func TestReadGomod(t *testing.T) {
 }
 
 func TestReadGoCmd(t *testing.T) {
-	t.Run("not_detected_no_main", func(t *testing.T) {
+	t.Run("success_not_detected_no_main", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -112,7 +112,7 @@ func TestReadGoCmd(t *testing.T) {
 		assert.Equal(t, parser.Executables{}, executables)
 	})
 
-	t.Run("detected_executables", func(t *testing.T) {
+	t.Run("success_detected_executables", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 

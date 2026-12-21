@@ -73,7 +73,7 @@ func TestGitOriginURL(t *testing.T) {
 		assert.ErrorContains(t, err, "get remote 'origin'")
 	})
 
-	t.Run("valid_git_repository", func(t *testing.T) {
+	t.Run("success_valid_git_repository", func(t *testing.T) {
 		// Arrange
 		repository, err := git.Init(memory.NewStorage(), memfs.New())
 		require.NoError(t, err)
@@ -90,7 +90,7 @@ func TestGitOriginURL(t *testing.T) {
 }
 
 func TestGitTags(t *testing.T) {
-	t.Run("no_tags", func(t *testing.T) {
+	t.Run("success_no_tags", func(t *testing.T) {
 		// Arrange
 		repository, err := git.Init(memory.NewStorage(), memfs.New())
 		require.NoError(t, err)
@@ -103,7 +103,7 @@ func TestGitTags(t *testing.T) {
 		assert.Empty(t, tags)
 	})
 
-	t.Run("has_tags", func(t *testing.T) {
+	t.Run("success_has_tags", func(t *testing.T) {
 		// Arrange
 		repository, err := git.Init(memory.NewStorage(), memfs.New())
 		require.NoError(t, err)
@@ -128,8 +128,8 @@ func TestGitTags(t *testing.T) {
 		// Assert
 		require.NoError(t, err)
 		assert.Len(t, tags, 2)
-		for _, e := range []string{"v0.1.0", "v1.0.0"} {
-			assert.Contains(t, tags, e)
+		for _, tag := range []string{"v0.1.0", "v1.0.0"} {
+			assert.Contains(t, tags, tag)
 		}
 	})
 }
@@ -144,7 +144,7 @@ func TestGitParseRemote(t *testing.T) {
 		assert.Empty(t, subpath)
 	})
 
-	t.Run("success_no_port", func(t *testing.T) {
+	t.Run("no_port", func(t *testing.T) {
 		// Arrange
 		remotes := []string{
 			"git@gitlab.com:kickr-dev/engine.git",
@@ -175,7 +175,7 @@ func TestGitParseRemote(t *testing.T) {
 		assert.Empty(t, subpath)
 	})
 
-	t.Run("success_port", func(t *testing.T) {
+	t.Run("port", func(t *testing.T) {
 		// Arrange
 		remotes := []string{
 			"git@github.com:22/kickr-dev/engine.git",

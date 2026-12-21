@@ -89,9 +89,9 @@ var ErrNoHugo = errors.New("no hugo or hugo theme configuration found")
 // It can be used as a simple function, calling it directly,
 // but its expected usage is with engine.Generate:
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func ParserHugo(ctx context.Context, destdir string, c *config) error {
+//	func ParserHugo(ctx context.Context, destdir string, config *Config) error {
 //		hugoc, err := parser.ReadHugo(destdir)
 //		if err != nil {
 //			if errors.Is(err, parser.ErrNoHugo) {

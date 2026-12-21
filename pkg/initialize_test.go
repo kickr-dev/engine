@@ -38,7 +38,7 @@ func TestInitialize(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		// Arrange
 		expected := testconfig{Str: "value1"}
-		group := func(c *testconfig) *huh.Group { return huh.NewGroup(huh.NewInput().Value(&c.Str)) }
+		group := func(config *testconfig) *huh.Group { return huh.NewGroup(huh.NewInput().Value(&config.Str)) }
 
 		reader := strings.NewReader("value1" + defaultSubmit)
 

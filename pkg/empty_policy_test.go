@@ -10,12 +10,13 @@ import (
 )
 
 func TestIsEmpty(t *testing.T) {
-	cases := []struct {
-		name    string
-		content []byte
-		policy  engine.EmptyPolicy
-		kept    bool
-	}{
+	type testcase struct {
+		Name    string
+		Content []byte
+		Policy  engine.EmptyPolicy
+		Kept    bool
+	}
+	cases := []testcase{
 		{"keep_policy_nil_content", nil, engine.PolicyKeepEmpty, false},
 		{"keep_policy_with_content", []byte("package main"), engine.PolicyKeepEmpty, false},
 		{"remove_nil_content", nil, engine.PolicyRemoveEmpty, true},
@@ -38,12 +39,12 @@ func TestIsEmpty(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(tc.Name, func(t *testing.T) {
 			// Act
-			ok := engine.IsEmpty(tc.content, tc.policy)
+			ok := engine.IsEmpty(tc.Content, tc.Policy)
 
 			// Assert
-			assert.Equal(t, tc.kept, ok)
+			assert.Equal(t, tc.Kept, ok)
 		})
 	}
 }

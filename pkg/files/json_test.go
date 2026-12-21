@@ -19,8 +19,8 @@ func TestReadJSON(t *testing.T) {
 		fsys := fstest.MapFS{}
 
 		// Act
-		var c testconfig
-		err := files.ReadJSON(fsys, "file.json", &c)
+		var actual testconfig
+		err := files.ReadJSON(fsys, "file.json", &actual)
 
 		// Assert
 		assert.ErrorIs(t, err, fs.ErrNotExist)
@@ -31,8 +31,8 @@ func TestReadJSON(t *testing.T) {
 		fsys := fstest.MapFS{"file.json": {Data: []byte(`{ "key":: "value" }`)}}
 
 		// Act
-		var c testconfig
-		err := files.ReadJSON(fsys, "file.json", &c)
+		var actual testconfig
+		err := files.ReadJSON(fsys, "file.json", &actual)
 
 		// Assert
 		assert.ErrorContains(t, err, "unmarshal")

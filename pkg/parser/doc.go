@@ -3,18 +3,18 @@ Package parser provides a bunch of functions to be wrapped with engine.Parser fu
 
 # Example
 
-	type config struct { ... }
+	type Config struct { ... }
 
-	func CustomParser(ctx context.Context, destdir string, c *config) error {
+	func CustomParser(ctx context.Context, destdir string, config *Config) error {
 		...
 	}
 
-	var _ engine.Parser[config] = CustomParser // ensure interface is implemented
+	var _ engine.Parser[Config] = CustomParser // ensure interface is implemented
 
 	// single parser call
 	func main() {
-		var c config
-		err := CustomParser(ctx, "path/to/dir", &c)
+		var config Config
+		err := CustomParser(ctx, "path/to/dir", &config)
 		// handle err
 	}
 
@@ -22,8 +22,8 @@ Package parser provides a bunch of functions to be wrapped with engine.Parser fu
 	func main() {
 		destdir, _ := os.Getwd()
 
-		var c config
-		err := engine.Generate(ctx, destdir, c, []engine.Parser[config]{CustomParser}, ...)
+		var config Config
+		err := engine.Generate(ctx, destdir, config, []engine.Parser[Config]{CustomParser}, ...)
 		// handle err
 	}
 */

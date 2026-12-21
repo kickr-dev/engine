@@ -19,9 +19,9 @@ func TestFetchGitignore(t *testing.T) {
 
 	mockURL := func(t *testing.T, templates ...string) string {
 		t.Helper()
-		u, err := url.JoinPath(generator.GitignoreBaseURL, url.PathEscape(strings.Join(templates, ",")))
+		endpoint, err := url.JoinPath(generator.GitignoreBaseURL, url.PathEscape(strings.Join(templates, ",")))
 		require.NoError(t, err)
-		return u
+		return endpoint
 	}
 
 	t.Run("error_no_client", func(t *testing.T) {

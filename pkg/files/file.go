@@ -33,15 +33,15 @@ func Exists(src string) bool {
 }
 
 // GlobOption represents a function that can be given when calling Glob to add specific behaviors.
-type GlobOption func(o globOptions) globOptions
+type GlobOption func(opts globOptions) globOptions
 
 // GlobExcludedDirectories returns a GlobOption which adds excluded directories from Glob checking.
 //
 // Excluded directories are applied to all directory levels (root and subdirectories) during checking.
 func GlobExcludedDirectories(dirs ...string) GlobOption {
-	return func(o globOptions) globOptions {
-		o.ExcludedDirectories = dirs
-		return o
+	return func(opts globOptions) globOptions {
+		opts.ExcludedDirectories = dirs
+		return opts
 	}
 }
 
@@ -49,9 +49,9 @@ func GlobExcludedDirectories(dirs ...string) GlobOption {
 //
 // Excluded files are applied to all directory levels (root and subdirectories) during checking.
 func GlobExcludedFiles(files ...string) GlobOption {
-	return func(o globOptions) globOptions {
-		o.ExcludedFiles = files
-		return o
+	return func(opts globOptions) globOptions {
+		opts.ExcludedFiles = files
+		return opts
 	}
 }
 

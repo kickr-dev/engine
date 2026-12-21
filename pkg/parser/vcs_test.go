@@ -19,63 +19,27 @@ func TestParsePlatform(t *testing.T) {
 		assert.Empty(t, platform)
 	})
 
-	t.Run("found_bitbucket", func(t *testing.T) {
-		// Arrange
-		host := "bitbucket.org"
+	t.Run("found", func(t *testing.T) {
+		type testcase struct {
+			Expected string
+			Host     string
+		}
+		cases := []testcase{
+			{Host: "bitbucket.org", Expected: Bitbucket},
+			{Host: "stash.example.com", Expected: Bitbucket},
+			{Host: "gitea.org", Expected: Gitea},
+			{Host: "github.com", Expected: GitHub},
+			{Host: "gitlab.com", Expected: GitLab},
+		}
+		for _, tc := range cases {
+			t.Run(tc.Host, func(t *testing.T) {
+				// Act
+				platform, ok := parsePlatform(tc.Host)
 
-		// Act
-		platform, ok := parsePlatform(host)
-
-		// Assert
-		assert.True(t, ok)
-		assert.Equal(t, Bitbucket, platform)
-	})
-
-	t.Run("found_stash", func(t *testing.T) {
-		// Arrange
-		host := "stash.example.com"
-
-		// Act
-		platform, ok := parsePlatform(host)
-
-		// Assert
-		assert.True(t, ok)
-		assert.Equal(t, Bitbucket, platform)
-	})
-
-	t.Run("found_gitea", func(t *testing.T) {
-		// Arrange
-		host := "gitea.org"
-
-		// Act
-		platform, ok := parsePlatform(host)
-
-		// Assert
-		assert.True(t, ok)
-		assert.Equal(t, Gitea, platform)
-	})
-
-	t.Run("found_github", func(t *testing.T) {
-		// Arrange
-		host := "github.com"
-
-		// Act
-		platform, ok := parsePlatform(host)
-
-		// Assert
-		assert.True(t, ok)
-		assert.Equal(t, GitHub, platform)
-	})
-
-	t.Run("found_gitlab", func(t *testing.T) {
-		// Arrange
-		host := "gitlab.com"
-
-		// Act
-		platform, ok := parsePlatform(host)
-
-		// Assert
-		assert.True(t, ok)
-		assert.Equal(t, GitLab, platform)
+				// Assert
+				assert.True(t, ok)
+				assert.Equal(t, tc.Expected, platform)
+			})
+		}
 	})
 }

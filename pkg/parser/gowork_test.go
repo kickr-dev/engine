@@ -14,7 +14,7 @@ import (
 )
 
 func TestReadGowork(t *testing.T) {
-	t.Run("no_gowork", func(t *testing.T) {
+	t.Run("error_no_gowork", func(t *testing.T) {
 		// Act
 		_, err := parser.ReadGowork("")
 
@@ -23,7 +23,7 @@ func TestReadGowork(t *testing.T) {
 		require.ErrorIs(t, err, parser.ErrNoGowork)
 	})
 
-	t.Run("invalid_gowork", func(t *testing.T) {
+	t.Run("error_invalid_gowork", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -38,7 +38,7 @@ func TestReadGowork(t *testing.T) {
 		assert.ErrorContains(t, err, "parse modfile")
 	})
 
-	t.Run("missing_go_statement", func(t *testing.T) {
+	t.Run("error_missing_go_statement", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 		file, err := os.Create(filepath.Join(destdir, parser.FileGowork))
@@ -52,7 +52,7 @@ func TestReadGowork(t *testing.T) {
 		assert.ErrorIs(t, err, parser.ErrMissingGoStatement)
 	})
 
-	t.Run("invalid_use_gomod", func(t *testing.T) {
+	t.Run("error_invalid_use_gomod", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -74,7 +74,7 @@ func TestReadGowork(t *testing.T) {
 		require.ErrorContains(t, err, "read gomod in './lib2'")
 	})
 
-	t.Run("golang_detected", func(t *testing.T) {
+	t.Run("success_golang_detected", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -164,21 +164,23 @@ func TestGoworkModule(t *testing.T) {
 		// Arrange
 		prefixes := []string{"github.com", "gitlab.com", "github.com/kickr-dev", "gitlab.com/kickr-dev"}
 		for _, prefix := range prefixes {
-			// Arrange
-			gowork := parser.Gowork{
-				Uses: []parser.GoworkUse{
-					{Gomod: parser.Gomod{Module: prefix + "/action-setup"}},
-					{Gomod: parser.Gomod{Module: prefix + "/brand"}},
-					{Gomod: parser.Gomod{Module: prefix + "/engine"}},
-					{Gomod: parser.Gomod{Module: prefix + "/kickr"}},
-				},
-			}
+			t.Run(prefix, func(t *testing.T) {
+				// Arrange
+				gowork := parser.Gowork{
+					Uses: []parser.GoworkUse{
+						{Gomod: parser.Gomod{Module: prefix + "/action-setup"}},
+						{Gomod: parser.Gomod{Module: prefix + "/brand"}},
+						{Gomod: parser.Gomod{Module: prefix + "/engine"}},
+						{Gomod: parser.Gomod{Module: prefix + "/kickr"}},
+					},
+				}
 
-			// Act
-			module := gowork.Module()
+				// Act
+				module := gowork.Module()
 
-			// Assert
-			assert.Equal(t, prefix, module)
+				// Assert
+				assert.Equal(t, prefix, module)
+			})
 		}
 	})
 }

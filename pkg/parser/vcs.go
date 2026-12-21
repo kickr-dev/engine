@@ -49,10 +49,10 @@ func parsePlatform(host string) (string, bool) {
 		{Gitea, []string{Gitea}},
 		{Bitbucket, []string{Bitbucket, "stash"}},
 	}
-	for _, m := range matchers {
-		for _, candidate := range m.candidates {
+	for _, matcher := range matchers {
+		for _, candidate := range matcher.candidates {
 			if strings.Contains(host, candidate) {
-				return m.platform, true
+				return matcher.platform, true
 			}
 		}
 	}

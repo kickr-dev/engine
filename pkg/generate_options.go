@@ -47,16 +47,16 @@ func SetLogger(logger Logger) {
 	if next == nil {
 		next = &noopLogger{}
 	}
-	l.Store(&next)
+	currentLogger.Store(&next)
 }
 
 // GetLogger returns the logger given to SetLogger, or a no-op logger when none was set.
 func GetLogger() Logger {
-	logger := l.Load()
+	logger := currentLogger.Load()
 	if logger == nil {
 		return &noopLogger{}
 	}
 	return *logger
 }
 
-var l atomic.Pointer[Logger]
+var currentLogger atomic.Pointer[Logger]

@@ -22,9 +22,9 @@ var ErrNoTemplates = errors.New("no templates provided")
 // FetchGitignore fetches a combined .gitignore using the [Gitignore API]
 // and returns the obtained result without writing it anywhere.
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func GeneratorGitignore(ctx context.Context, root *os.Root, c config) error {
+//	func GeneratorGitignore(ctx context.Context, root *os.Root, config Config) error {
 //		content, err := generator.FetchGitignore(ctx, cleanhttp.DefaultClient(), "java", "linux")
 //		// handle err
 //		...
@@ -42,20 +42,20 @@ func FetchGitignore(ctx context.Context, httpClient *http.Client, templates ...s
 		return nil, ErrNoTemplates
 	}
 
-	u, err := url.JoinPath(GitignoreBaseURL, url.PathEscape(strings.Join(templates, ",")))
+	endpoint, err := url.JoinPath(GitignoreBaseURL, url.PathEscape(strings.Join(templates, ",")))
 	if err != nil {
 		return nil, fmt.Errorf("build gitignore url: %w", err)
 	}
 
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return nil, fmt.Errorf("create request: %w", err)
 	}
 
 	response, err := httpClient.Do(request)
 	if err != nil {
-		return nil, fmt.Errorf("get '%s': %w", u, err)
+		return nil, fmt.Errorf("get '%s': %w", endpoint, err)
 	}
 	defer response.Body.Close()
-	return readBody(response, u)
+	return readBody(response, endpoint)
 }

@@ -13,41 +13,41 @@ import (
 )
 
 func TestHugoComposeModule(t *testing.T) {
-	module := parser.HugoModule{HugoVersion: parser.HugoVersion{Max: "0.160.0", Min: "0.150.0"}}
+	expected := parser.HugoModule{HugoVersion: parser.HugoVersion{Max: "0.160.0", Min: "0.150.0"}}
 
 	t.Run("success_config", func(t *testing.T) {
 		// Arrange
-		compose := parser.HugoCompose{HugoConfig: &parser.HugoConfig{Module: module}}
+		compose := parser.HugoCompose{HugoConfig: &parser.HugoConfig{Module: expected}}
 
 		// Act
-		actual := compose.Module()
+		module := compose.Module()
 
 		// Assert
-		assert.Equal(t, module, actual)
+		assert.Equal(t, expected, module)
 	})
 
 	t.Run("success_theme", func(t *testing.T) {
 		// Arrange
-		compose := parser.HugoCompose{HugoTheme: &parser.HugoTheme{Module: module}}
+		compose := parser.HugoCompose{HugoTheme: &parser.HugoTheme{Module: expected}}
 
 		// Act
-		actual := compose.Module()
+		module := compose.Module()
 
 		// Assert
-		assert.Equal(t, module, actual)
+		assert.Equal(t, expected, module)
 	})
 
 	t.Run("success_empty", func(t *testing.T) {
 		// Act
-		actual := parser.HugoCompose{}.Module()
+		module := parser.HugoCompose{}.Module()
 
 		// Assert
-		assert.Equal(t, parser.HugoModule{}, actual)
+		assert.Equal(t, parser.HugoModule{}, module)
 	})
 }
 
 func TestHugo(t *testing.T) {
-	t.Run("no_hugo", func(t *testing.T) {
+	t.Run("error_no_hugo", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -58,7 +58,7 @@ func TestHugo(t *testing.T) {
 		assert.ErrorIs(t, err, parser.ErrNoHugo)
 	})
 
-	t.Run("detected_hugo", func(t *testing.T) {
+	t.Run("success_detected_hugo", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 
@@ -75,7 +75,7 @@ func TestHugo(t *testing.T) {
 		assert.Equal(t, expected, config)
 	})
 
-	t.Run("detected_hugo_theme", func(t *testing.T) {
+	t.Run("success_detected_hugo_theme", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 

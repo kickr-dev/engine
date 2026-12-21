@@ -18,9 +18,9 @@ import (
 // It can be used as a simple function, calling it directly,
 // but its expected usage is with engine.Generate:
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func GeneratorDockerfile(ctx context.Context, root *os.Root, c config) error {
+//	func GeneratorDockerfile(ctx context.Context, root *os.Root, config Config) error {
 //		image, err := generator.FetchContainerImage(ctx, cleanhttp.DefaultClient(), "docker.io/library/golang", "1.25.3-trixie")
 //		// handle err
 //		...

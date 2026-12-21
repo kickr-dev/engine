@@ -27,11 +27,11 @@ import (
 // It can be used as a simple function, calling it directly,
 // but its expected usage is with engine.Generate:
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func ParserChart(ctx context.Context, destdir string, c *config) error {
+//	func ParserChart(ctx context.Context, destdir string, config *Config) error {
 //		chartdir := filepath.Join(destdir, "chart")
-//		if c.CI != nil && c.CI.Deployment != nil && c.CI.Deployment.Helm {
+//		if config.CI != nil && config.CI.Deployment != nil && config.CI.Deployment.Helm {
 //			engine.GetLogger().Infof("skipping helm chart, configuration has 'exclude' key with 'chart' in it")
 //			if err := os.RemoveAll(chartdir); err != nil {
 //				return fmt.Errorf("remove chart dir: %w", err)
@@ -40,7 +40,7 @@ import (
 //		}
 //		engine.GetLogger().Infof("helm chart detected, configuration doesn't have 'exclude' key or 'chart' isn't present in it")
 //
-//		values, err := parser.MergeValues(c,
+//		values, err := parser.MergeValues(config,
 //			filepath.Join(chartdir, "values.custom1.yaml"),
 //			filepath.Join(chartdir, "values.custom2.yaml"))
 //		if err != nil {

@@ -16,9 +16,9 @@ const (
 // FetchCodeOfConduct fetches the [Contributor Covenant 3.0] code of conduct markdown
 // and returns the obtained result without writing it anywhere.
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func GeneratorCodeOfConduct(ctx context.Context, root *os.Root, c config) error {
+//	func GeneratorCodeOfConduct(ctx context.Context, root *os.Root, config Config) error {
 //		content, err := generator.FetchCodeOfConduct(ctx, cleanhttp.DefaultClient())
 //		// handle err
 //		...

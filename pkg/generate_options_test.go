@@ -33,9 +33,9 @@ func TestOptionsFromContext(t *testing.T) {
 		// Assert
 		assert.True(t, opts.Force)
 		assert.True(t, opts.StripMarkers)
-		f, ok := opts.Funcs["hello"].(func() string)
+		hello, ok := opts.Funcs["hello"].(func() string)
 		require.True(t, ok)
-		assert.Equal(t, "hello", f())
+		assert.Equal(t, "hello", hello())
 	})
 }
 

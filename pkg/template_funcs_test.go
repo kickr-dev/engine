@@ -16,11 +16,11 @@ func TestMergeMaps(t *testing.T) {
 
 	t.Run("error_decode", func(t *testing.T) {
 		// Act
-		m, err := mergeMap(map[string]any{}, "hey !")
+		merged, err := mergeMap(map[string]any{}, "hey !")
 
 		// Assert
 		assert.ErrorContains(t, err, "decode src 0")
-		assert.Equal(t, map[string]any{}, m)
+		assert.Equal(t, map[string]any{}, merged)
 	})
 
 	t.Run("error_decode_accumulates_all_sources", func(t *testing.T) {
@@ -34,23 +34,23 @@ func TestMergeMaps(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		// Act
-		m, err := mergeMap(map[string]any{"key": "value"}, map[string]any{"key_one": "value"})
+		merged, err := mergeMap(map[string]any{"key": "value"}, map[string]any{"key_one": "value"})
 
 		// Assert
 		require.NoError(t, err)
 		assert.Equal(t, map[string]any{
 			"key":     "value",
 			"key_one": "value",
-		}, m)
+		}, merged)
 	})
 
 	t.Run("success_src_overrides_dst", func(t *testing.T) {
 		// Act
-		m, err := mergeMap(map[string]any{"key": "original"}, map[string]any{"key": "overridden"})
+		merged, err := mergeMap(map[string]any{"key": "original"}, map[string]any{"key": "overridden"})
 
 		// Assert
 		require.NoError(t, err)
-		assert.Equal(t, map[string]any{"key": "overridden"}, m)
+		assert.Equal(t, map[string]any{"key": "overridden"}, merged)
 	})
 }
 
@@ -61,10 +61,10 @@ func TestToQuery(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		// Act
-		s := toQuery("some string with spaces")
+		result := toQuery("some string with spaces")
 
 		// Assert
-		assert.Equal(t, "some+string+with+spaces", s)
+		assert.Equal(t, "some+string+with+spaces", result)
 	})
 }
 
@@ -75,10 +75,10 @@ func TestToYAML(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		// Act
-		s := toYAML("{}")
+		result := toYAML("{}")
 
 		// Assert
-		assert.Equal(t, `"{}"`, s)
+		assert.Equal(t, `"{}"`, result)
 	})
 }
 

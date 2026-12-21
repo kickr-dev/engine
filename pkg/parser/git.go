@@ -17,9 +17,9 @@ import (
 // It can be used as a simple function, calling it directly,
 // but its expected usage is with engine.Generate:
 //
-//	type config struct { ... }
+//	type Config struct { ... }
 //
-//	func ParserGit(ctx context.Context, destdir string, c *config) error {
+//	func ParserGit(ctx context.Context, destdir string, config *Config) error {
 //		vcs, err := parser.Git(destdir)
 //		if err != nil {
 //			engine.GetLogger().Warnf("failed to retrieve git vcs configuration: %v", err)
@@ -96,12 +96,12 @@ func gitParseRemote(rawRemote string) (host, subpath string) {
 	}
 
 	// try to parse originURL as a real URL, should work in most cases (with port)
-	u, err := url.Parse(originURL)
+	parsed, err := url.Parse(originURL)
 	if err == nil {
-		if u.Path == "" {
-			return u.Host, ""
+		if parsed.Path == "" {
+			return parsed.Host, ""
 		}
-		return u.Host, u.Path[1:]
+		return parsed.Host, parsed.Path[1:]
 	}
 
 	// an identified case is when there's a ':' with SSH remotes (git@github.com:kickr-dev/engine)
@@ -121,8 +121,8 @@ func gitTags(repository *git.Repository) ([]string, error) {
 	defer tags.Close()
 
 	var rawTags []string
-	_ = tags.ForEach(func(r *plumbing.Reference) error {
-		rawTags = append(rawTags, r.Name().Short())
+	_ = tags.ForEach(func(ref *plumbing.Reference) error {
+		rawTags = append(rawTags, ref.Name().Short())
 		return nil
 	})
 	return rawTags, nil

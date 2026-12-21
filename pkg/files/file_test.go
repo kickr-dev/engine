@@ -142,7 +142,7 @@ func TestGlob(t *testing.T) {
 		}
 	})
 
-	t.Run("success_nested_glob", func(t *testing.T) {
+	t.Run("nested_glob", func(t *testing.T) {
 		// Arrange
 		destdir := t.TempDir()
 		targets := []string{

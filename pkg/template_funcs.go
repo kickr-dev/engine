@@ -61,12 +61,12 @@ func toQuery(in string) string {
 //
 // This is designed to be called from a Go template.
 func toYAML(v any) string {
-	b, err := yaml.MarshalWithOptions(v, yaml.Indent(2))
+	content, err := yaml.MarshalWithOptions(v, yaml.Indent(2))
 	if err != nil {
 		// Swallow errors inside of a template.
 		return ""
 	}
-	return string(bytes.TrimSuffix(b, []byte("\n")))
+	return string(bytes.TrimSuffix(content, []byte("\n")))
 }
 
 var slugRegexp = regexp.MustCompile("[^a-zA-Z0-9]+")

@@ -110,8 +110,8 @@ func executeTemplate[T any](ctx context.Context, tt *template.Template, root *os
 		content = noticeBlock.ReplaceAll(content, nil)
 		if len(tmpl.Sections) > 0 {
 			markers := make(map[string]struct{}, 2*len(tmpl.Sections))
-			for _, s := range tmpl.Sections {
-				markers[s.Begin], markers[s.End] = struct{}{}, struct{}{}
+			for _, section := range tmpl.Sections {
+				markers[section.Begin], markers[section.End] = struct{}{}, struct{}{}
 			}
 
 			stripped := make([]byte, 0, len(content))
