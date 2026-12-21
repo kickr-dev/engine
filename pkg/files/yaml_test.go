@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,11 +21,11 @@ type testconfig struct {
 func TestReadYAML(t *testing.T) {
 	t.Run("error_not_found", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
+		fsys := fstest.MapFS{}
 
 		// Act
 		var c testconfig
-		err := files.ReadYAML(os.DirFS(dir), "file.yaml", &c)
+		err := files.ReadYAML(fsys, "file.yaml", &c)
 
 		// Assert
 		assert.ErrorIs(t, err, fs.ErrNotExist)
@@ -32,12 +33,11 @@ func TestReadYAML(t *testing.T) {
 
 	t.Run("error_unmarshal", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(dir, "file.yaml"), []byte(`{ "string":>> "value" }`), files.RwRR))
+		fsys := fstest.MapFS{"file.yaml": {Data: []byte(`{ "string":>> "value" }`)}}
 
 		// Act
 		var c testconfig
-		err := files.ReadYAML(os.DirFS(dir), "file.yaml", &c)
+		err := files.ReadYAML(fsys, "file.yaml", &c)
 
 		// Assert
 		assert.ErrorContains(t, err, "unmarshal")
@@ -46,17 +46,15 @@ func TestReadYAML(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
-		src := filepath.Join(dir, "file.yaml")
+		fsys := fstest.MapFS{"file.yaml": {Data: []byte("slice:\n  - value\nstring: value\n")}}
 		expected := testconfig{
 			Slice:  []string{"value"},
 			String: "value",
 		}
-		require.NoError(t, files.WriteYAML(src, expected))
 
 		// Act
 		var actual testconfig
-		err := files.ReadYAML(os.DirFS(dir), "file.yaml", &actual)
+		err := files.ReadYAML(fsys, "file.yaml", &actual)
 
 		// Assert
 		require.NoError(t, err)
@@ -67,17 +65,15 @@ func TestReadYAML(t *testing.T) {
 func TestReadYAMLFunc(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
-		src := filepath.Join(dir, "file.yaml")
+		fsys := fstest.MapFS{"file.yaml": {Data: []byte("slice:\n  - value\nstring: value\n")}}
 		expected := testconfig{
 			Slice:  []string{"value"},
 			String: "value",
 		}
-		require.NoError(t, files.WriteYAML(src, expected))
 
 		// Act
 		var actual testconfig
-		err := files.ReadYAMLFunc(os.DirFS(dir), "file.yaml")(&actual)
+		err := files.ReadYAMLFunc(fsys, "file.yaml")(&actual)
 
 		// Assert
 		require.NoError(t, err)

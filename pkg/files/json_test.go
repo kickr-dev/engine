@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,11 +16,11 @@ import (
 func TestReadJSON(t *testing.T) {
 	t.Run("error_not_found", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
+		fsys := fstest.MapFS{}
 
 		// Act
 		var c testconfig
-		err := files.ReadJSON(os.DirFS(dir), "file.json", &c)
+		err := files.ReadJSON(fsys, "file.json", &c)
 
 		// Assert
 		assert.ErrorIs(t, err, fs.ErrNotExist)
@@ -27,12 +28,11 @@ func TestReadJSON(t *testing.T) {
 
 	t.Run("error_unmarshal", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(dir, "file.json"), []byte(`{ "key":: "value" }`), files.RwRR))
+		fsys := fstest.MapFS{"file.json": {Data: []byte(`{ "key":: "value" }`)}}
 
 		// Act
 		var c testconfig
-		err := files.ReadJSON(os.DirFS(dir), "file.json", &c)
+		err := files.ReadJSON(fsys, "file.json", &c)
 
 		// Assert
 		assert.ErrorContains(t, err, "unmarshal")
@@ -40,17 +40,15 @@ func TestReadJSON(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
-		src := filepath.Join(dir, "file.json")
+		fsys := fstest.MapFS{"file.json": {Data: []byte(`{"slice":["value"],"string":"value"}`)}}
 		expected := testconfig{
 			Slice:  []string{"value"},
 			String: "value",
 		}
-		require.NoError(t, files.WriteJSON(src, expected))
 
 		// Act
 		var actual testconfig
-		err := files.ReadJSON(os.DirFS(dir), "file.json", &actual)
+		err := files.ReadJSON(fsys, "file.json", &actual)
 
 		// Assert
 		require.NoError(t, err)
@@ -61,17 +59,15 @@ func TestReadJSON(t *testing.T) {
 func TestReadJSONFunc(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
-		src := filepath.Join(dir, "file.json")
+		fsys := fstest.MapFS{"file.json": {Data: []byte(`{"slice":["value"],"string":"value"}`)}}
 		expected := testconfig{
 			Slice:  []string{"value"},
 			String: "value",
 		}
-		require.NoError(t, files.WriteJSON(src, expected))
 
 		// Act
 		var actual testconfig
-		err := files.ReadJSONFunc(os.DirFS(dir), "file.json")(&actual)
+		err := files.ReadJSONFunc(fsys, "file.json")(&actual)
 
 		// Assert
 		require.NoError(t, err)

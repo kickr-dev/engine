@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -23,7 +24,6 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("error_read_out", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
@@ -32,7 +32,7 @@ func TestApplySections(t *testing.T) {
 		}
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplySections(t.Context(), fstest.MapFS{}, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "read file")
@@ -41,7 +41,6 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("error_parse_template", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
@@ -51,10 +50,10 @@ func TestApplySections(t *testing.T) {
 		file, err := os.Create(filepath.Join(destdir, template.Out))
 		require.NoError(t, err)
 		require.NoError(t, file.Close())
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]), []byte("{{ .Str"), files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte("{{ .Str")}}
 
 		// Act
-		err = engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{})
+		err = engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "parse template file(s)")
@@ -62,7 +61,6 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("error_execute_template", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
@@ -70,11 +68,11 @@ func TestApplySections(t *testing.T) {
 			Sections: sections,
 		}
 		existing := "<!-- BEGIN_FIRST -->stale<!-- END_FIRST -->"
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]), []byte("{{ .Unknown }}"), files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte("{{ .Unknown }}")}}
 		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Out), []byte(existing), files.RwRR))
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "template execution")
@@ -89,7 +87,7 @@ func TestApplySections(t *testing.T) {
 		template := engine.Template[testconfig]{Out: "file.txt", Sections: sections}
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplySections(t.Context(), fstest.MapFS{}, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		require.NoError(t, err)
@@ -105,7 +103,7 @@ func TestApplySections(t *testing.T) {
 		}
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplySections(t.Context(), fstest.MapFS{}, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		require.NoError(t, err)
@@ -114,22 +112,19 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("success_existing_out", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
 			Out:      "file.txt",
 			Sections: sections,
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]),
-			[]byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`),
-			files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`)}}
 		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Out),
 			[]byte(`head {{ .Head }}<!-- BEGIN_FIRST -->stale<!-- END_FIRST -->middle {{ .Middle }}<!-- BEGIN_SECOND -->stale<!-- END_SECOND -->tail {{ .Tail }}`),
 			files.RwRR))
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{Str: "value"})
+		err := engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{Str: "value"})
 
 		// Assert
 		require.NoError(t, err)
@@ -141,16 +136,13 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("success_unchanged_out", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
 			Out:      "file.txt",
 			Sections: sections,
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]),
-			[]byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`),
-			files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`)}}
 		dest := filepath.Join(destdir, template.Out)
 		require.NoError(t, os.WriteFile(dest,
 			[]byte(`head<!-- BEGIN_FIRST -->value<!-- END_FIRST -->middle<!-- BEGIN_SECOND -->value<!-- END_SECOND -->tail`),
@@ -159,7 +151,7 @@ func TestApplySections(t *testing.T) {
 		require.NoError(t, os.Chtimes(dest, mtime, mtime))
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{Str: "value"})
+		err := engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{Str: "value"})
 
 		// Assert
 		require.NoError(t, err)
@@ -170,22 +162,19 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("success_partial_markers", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
 			Out:      "file.txt",
 			Sections: sections,
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]),
-			[]byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`),
-			files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`)}}
 		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Out),
 			[]byte("head <!-- BEGIN_FIRST -->stale<!-- END_FIRST --><!-- BEGIN_SECOND -->stale tail"),
 			files.RwRR))
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{Str: "value"})
+		err := engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{Str: "value"})
 
 		// Assert
 		require.NoError(t, err)
@@ -196,22 +185,19 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("success_section_not_rendered", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
 			Out:      "file.txt",
 			Sections: sections,
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]),
-			[]byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST -->{{ if false }}<!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->{{ end }}`),
-			files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST -->{{ if false }}<!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->{{ end }}`)}}
 		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Out),
 			[]byte("<!-- BEGIN_FIRST -->stale<!-- END_FIRST --><!-- BEGIN_SECOND -->stale<!-- END_SECOND -->"),
 			files.RwRR))
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{Str: "value"})
+		err := engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{Str: "value"})
 
 		// Assert
 		require.NoError(t, err)
@@ -222,16 +208,13 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("success_section_half_rendered", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
 			Out:      "file.txt",
 			Sections: sections,
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]),
-			[]byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}`),
-			files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}`)}}
 		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Out),
 			[]byte("<!-- BEGIN_FIRST -->stale<!-- END_FIRST --><!-- BEGIN_SECOND -->stale<!-- END_SECOND -->"),
 			files.RwRR))
@@ -242,7 +225,7 @@ func TestApplySections(t *testing.T) {
 		t.Cleanup(func() { engine.SetLogger(initial) })
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{Str: "value"})
+		err := engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{Str: "value"})
 
 		// Assert
 		require.NoError(t, err)
@@ -254,7 +237,6 @@ func TestApplySections(t *testing.T) {
 
 	t.Run("success_markers_removed", func(t *testing.T) {
 		// Arrange
-		srcdir := t.TempDir()
 		destdir := t.TempDir()
 		template := engine.Template[testconfig]{
 			Globs:    []string{"file.txt" + engine.TmplExtension},
@@ -262,13 +244,11 @@ func TestApplySections(t *testing.T) {
 			Sections: sections,
 		}
 		existing := "head\ncustom content\n"
-		require.NoError(t, os.WriteFile(filepath.Join(srcdir, template.Globs[0]),
-			[]byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`),
-			files.RwRR))
+		fsys := fstest.MapFS{template.Globs[0]: {Data: []byte(`<!-- BEGIN_FIRST -->{{ .Str }}<!-- END_FIRST --><!-- BEGIN_SECOND -->{{ .Str }}<!-- END_SECOND -->`)}}
 		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Out), []byte(existing), files.RwRR))
 
 		// Act
-		err := engine.ApplySections(t.Context(), os.DirFS(srcdir), testutils.Root(t, destdir), template, testconfig{Str: "value"})
+		err := engine.ApplySections(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{Str: "value"})
 
 		// Assert
 		require.NoError(t, err)

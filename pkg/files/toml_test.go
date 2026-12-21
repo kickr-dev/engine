@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,11 +16,11 @@ import (
 func TestReadTOML(t *testing.T) {
 	t.Run("error_not_found", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
+		fsys := fstest.MapFS{}
 
 		// Act
 		var c testconfig
-		err := files.ReadTOML(os.DirFS(dir), "file.toml", &c)
+		err := files.ReadTOML(fsys, "file.toml", &c)
 
 		// Assert
 		assert.ErrorIs(t, err, fs.ErrNotExist)
@@ -27,12 +28,11 @@ func TestReadTOML(t *testing.T) {
 
 	t.Run("error_unmarshal", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
-		require.NoError(t, os.WriteFile(filepath.Join(dir, "file.toml"), []byte(`key == 'some value'`), files.RwRR))
+		fsys := fstest.MapFS{"file.toml": {Data: []byte(`key == 'some value'`)}}
 
 		// Act
 		var c testconfig
-		err := files.ReadTOML(os.DirFS(dir), "file.toml", &c)
+		err := files.ReadTOML(fsys, "file.toml", &c)
 
 		// Assert
 		assert.ErrorContains(t, err, "unmarshal")
@@ -40,16 +40,15 @@ func TestReadTOML(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
+		fsys := fstest.MapFS{"file.toml": {Data: []byte("slice = [ 'value' ]\nstring = 'value'")}}
 		expected := testconfig{
 			Slice:  []string{"value"},
 			String: "value",
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(dir, "file.toml"), []byte("slice = [ 'value' ]\nstring = 'value'"), files.RwRR))
 
 		// Act
 		var actual testconfig
-		err := files.ReadTOML(os.DirFS(dir), "file.toml", &actual)
+		err := files.ReadTOML(fsys, "file.toml", &actual)
 
 		// Assert
 		require.NoError(t, err)
@@ -60,16 +59,15 @@ func TestReadTOML(t *testing.T) {
 func TestReadTOMLFunc(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		// Arrange
-		dir := t.TempDir()
+		fsys := fstest.MapFS{"file.toml": {Data: []byte("slice = [ 'value' ]\nstring = 'value'")}}
 		expected := testconfig{
 			Slice:  []string{"value"},
 			String: "value",
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(dir, "file.toml"), []byte("slice = [ 'value' ]\nstring = 'value'"), files.RwRR))
 
 		// Act
 		var actual testconfig
-		err := files.ReadTOMLFunc(os.DirFS(dir), "file.toml")(&actual)
+		err := files.ReadTOMLFunc(fsys, "file.toml")(&actual)
 
 		// Assert
 		require.NoError(t, err)

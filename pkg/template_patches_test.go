@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,16 +24,16 @@ func TestApplyPatches(t *testing.T) {
 			Out:     "../file.txt",
 			Patches: []string{"file.patch"},
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Patches[0]), []byte(`
+		fsys := fstest.MapFS{template.Patches[0]: {Data: []byte(`
 diff --git a/file.txt b/file.txt
 index 332d5ce..39af8aa 100644
 --- a/file.txt
 +++ b/file.txt
 @@ -1,0 +1,1 @@
-+value`), files.RwRR))
++value`)}}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "open file")
@@ -48,7 +49,7 @@ index 332d5ce..39af8aa 100644
 		}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fstest.MapFS{}, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "parse template patch")
@@ -61,10 +62,10 @@ index 332d5ce..39af8aa 100644
 			Out:     "file.txt",
 			Patches: []string{"file.patch"},
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Patches[0]), []byte("{{ .invalid }}"), files.RwRR))
+		fsys := fstest.MapFS{template.Patches[0]: {Data: []byte("{{ .invalid }}")}}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "template patch execution")
@@ -77,16 +78,16 @@ index 332d5ce..39af8aa 100644
 			Out:     "file.txt",
 			Patches: []string{"file.patch"},
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Patches[0]), []byte(`
+		fsys := fstest.MapFS{template.Patches[0]: {Data: []byte(`
 diff --git a/file.txt b/file.txt
 index 332d5ce..39af8aa 100644
 --- a/file.txt
 +++ b/file.txt
 @@ -1,0 +1,2 @@
-+value`), files.RwRR))
++value`)}}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "parse git patch")
@@ -99,16 +100,16 @@ index 332d5ce..39af8aa 100644
 			Out:     "file.txt",
 			Patches: []string{"file.patch"},
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Patches[0]), []byte(`
+		fsys := fstest.MapFS{template.Patches[0]: {Data: []byte(`
 diff --git a/file.txt b/file.txt
 index 332d5ce..39af8aa 100644
 --- a/file.txt
 +++ b/file.txt
 @@ -2,0 +2,1 @@
-+value`), files.RwRR))
++value`)}}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		assert.ErrorContains(t, err, "apply diff number")
@@ -120,7 +121,7 @@ index 332d5ce..39af8aa 100644
 		template := engine.Template[testconfig]{Out: "file.txt"}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fstest.MapFS{}, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		require.NoError(t, err)
@@ -134,16 +135,16 @@ index 332d5ce..39af8aa 100644
 			Out:     "file.txt",
 			Patches: []string{"file.patch"},
 		}
-		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Patches[0]), []byte(`
+		fsys := fstest.MapFS{template.Patches[0]: {Data: []byte(`
 diff --git a/file.txt b/file.txt
 index 332d5ce..39af8aa 100644
 --- a/file.txt
 +++ b/file.txt
 @@ -1,0 +1,1 @@
-+value`), files.RwRR))
++value`)}}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		require.NoError(t, err)
@@ -160,7 +161,7 @@ index 332d5ce..39af8aa 100644
 			Patches: []string{"file.patch"},
 		}
 		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Out), []byte("some replaced value in non empty file"), files.RwRR))
-		require.NoError(t, os.WriteFile(filepath.Join(destdir, template.Patches[0]), []byte(`
+		fsys := fstest.MapFS{template.Patches[0]: {Data: []byte(`
 diff --git a/file.txt b/file.txt
 index 332d5ce..39af8aa 100644
 --- a/file.txt
@@ -169,10 +170,10 @@ index 332d5ce..39af8aa 100644
 -some replaced value in non empty file
 \ No newline at end of file
 +some not empty file
-\ No newline at end of file`), files.RwRR))
+\ No newline at end of file`)}}
 
 		// Act
-		err := engine.ApplyPatches(t.Context(), os.DirFS(destdir), testutils.Root(t, destdir), template, testconfig{})
+		err := engine.ApplyPatches(t.Context(), fsys, testutils.Root(t, destdir), template, testconfig{})
 
 		// Assert
 		require.NoError(t, err)
